@@ -1,8 +1,32 @@
 # salience-management
 
 The research core and Python SDK of Salience Protocol (formula **0.2.1**, params hash `eae99eb0e6a6`), and its first
-user touchpoint: **`salience-replay`**. Developer preview, Apache-2.0. The normative specification, including
+user touchpoint: **`salience-replay`**. **Live, version 0.2.1**, Apache-2.0. The normative specification, including
 conformance test vectors and security considerations, is `SALIENCE-PROTOCOL.md` (sections 21–24).
+
+## Install
+
+Python 3.9+, no dependencies. Install straight from GitHub (needs Git; a PyPI package follows):
+
+```
+pip install "git+https://github.com/Salienceprotocol/salience-management.git"
+```
+
+Quickstart:
+
+```python
+from salience import Salience
+
+mem = Salience(budget_tokens=2000)           # history budget per request
+mem.write("We migrated to Postgres 16 last week.", role="user")
+mem.write("Noted. I'll use PG16 syntax from now on.", role="assistant")
+
+ctx = mem.select("Which Postgres version are we on?")
+for s in ctx.kept:
+    print(s.item.role, s.item.text)
+```
+
+Docs: the Salience Protocol website (Docs page). Coding-agent memory for Claude Code: [salience-agent](https://github.com/Salienceprotocol/salience-agent).
 
 > **Status of the evidence.** The pre-registered gate — beat the best vector-RAG baseline by **≥ 5 points** at an equal
 > token budget — is **not yet met**. Held-out LongMemEval results are +3.5 / +4.4 / +3.6 points of answer-turn recall
