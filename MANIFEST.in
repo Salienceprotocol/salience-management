@@ -1,0 +1,14 @@
+# Source distribution contents: the library, tests, conformance vectors and docs only.
+include README.md CHANGELOG.md LICENSE NOTICE pyproject.toml MANIFEST.in
+recursive-include tests *.py
+recursive-include conformance *.py *.json
+recursive-include scripts *.py
+prune data
+prune results
+prune rebuild
+prune examples
+prune ui
+prune phase0
+prune build
+prune dist
+global-exclude *.html *.pyc *.pyo __pycache__ *.log *.jsonl salience-report.*

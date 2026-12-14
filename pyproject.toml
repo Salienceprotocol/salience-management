@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "salience-management"
+version = "0.2.1"            # keep in step with salience.__version__ (a test checks it)
+description = "Score, select and explain what goes into an LLM's context under a token budget. Includes salience-replay (shadow-mode log replay)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Salience Protocol authors" }]
+keywords = ["llm", "context", "memory", "salience", "rag", "token-budget", "prompt-injection", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []          # the core and projection mode use only the standard library
+
+[project.optional-dependencies]
+quality = ["anthropic"]    # optional quality check (judge + answers); Python 3.10+ for the 1.x SDK
+
+[project.scripts]
+salience-replay = "salience.replay.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["salience", "salience.*"]

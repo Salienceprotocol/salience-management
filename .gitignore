@@ -1,0 +1,18 @@
+# Local data and outputs: never commit or publish (may hold private logs, datasets or model files)
+data/
+results/
+rebuild/
+salience-report.html
+salience-report.json
+*-report.html
+chat-report*.json
+.salience/
+
+# Build and tooling
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.venv/
+venv/

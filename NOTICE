@@ -1,0 +1,11 @@
+salience-management
+Copyright 2026 The Salience Protocol authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The core library uses only the Python standard library. The optional quality
+check (`pip install salience-management[quality]`) uses the Anthropic Python SDK,
+which is distributed under its own license.
+
+Benchmark datasets (for example LongMemEval) are NOT included or redistributed;
+they are downloaded separately under their own terms.
