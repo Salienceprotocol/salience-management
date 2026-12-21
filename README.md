@@ -6,11 +6,13 @@ conformance test vectors and security considerations, is `SALIENCE-PROTOCOL.md` 
 
 ## Install
 
-Python 3.9+, no dependencies. Install straight from GitHub (needs Git; a PyPI package follows):
+Python 3.9+, no dependencies. Install from [PyPI](https://pypi.org/project/salience-management/):
 
 ```
-pip install "git+https://github.com/Salienceprotocol/salience-management.git"
+pip install salience-management
 ```
+
+Or the latest source from GitHub: `pip install "git+https://github.com/Salienceprotocol/salience-management.git"`.
 
 Quickstart:
 
@@ -31,6 +33,27 @@ Docs: the Salience Protocol website (Docs page). Coding-agent memory for Claude 
 > **Status of the evidence.** The pre-registered gate — beat the best vector-RAG baseline by **≥ 5 points** at an equal
 > token budget — is **not yet met**. Held-out LongMemEval results are +3.5 / +4.4 / +3.6 points of answer-turn recall
 > over BM25 keyword search at 2k / 4k / 8k tokens, and the vector-RAG baseline has not been run yet.
+
+## Test results: one long project chat (December 2026)
+
+A 1,000-message chat about building a Solana app, with 12 decisions changed along the way, then 33 questions
+(21 fact checks, 12 code tasks), graded blind by Claude Opus. Same model on both sides of each comparison.
+Costs are list prices computed from tokens read (cache reads and writes included).
+
+| Comparison | Accuracy (facts fully correct, of 21) | Context per answer | Cost |
+|---|---|---|---|
+| **Claude Haiku 5.5:** whole chat (cached) vs Salience 50K pick | 16 vs **18** | 345K vs **47K** tokens | $0.021 vs **$0.006** per answer (plus $0.80 once to build the whole-chat cache) |
+| **Claude Sonnet 5.5:** whole chat (cached) vs Salience 50K pick | 20 vs **20** | 345K vs **47K** tokens | $3.74 vs **$3.43** for the 33 questions, including building the cache once ($0.043 vs $0.104 per answer) |
+| **Full run, message by message (Sonnet 5.5):** Claude Code with its own automatic summarising vs Salience with a small 14–24K pick | **17** vs 11 | 181.3M vs **19.5M** tokens read in total (−89%) | $29.21 vs **$23.68** (−19%) |
+
+What this shows and doesn't:
+- A 50K pick matched reading the whole chat on Sonnet and beat it on Haiku, from about a seventh of the text.
+- Haiku 5.5 prices prompts over 100K tokens 5x higher; a Salience pick stays under that line, which is most of the
+  Haiku saving.
+- On Sonnet, a warm cache makes the whole chat cheaper per answer; past about 38 questions it is cheaper in total.
+  A cache-friendly 50K pick is the next test.
+- The small 14–24K pick was much cheaper over the full run but missed facts (11 vs 17).
+- One chat, one run per setup. Differences of 1–2 answers are within run-to-run noise.
 
 A developer points it at a sample of their own LLM logs. It shows, in shadow mode, what a salience-selected context
 would contain instead of the full history:
