@@ -60,10 +60,12 @@ What this shows and doesn't:
 | Setup | Fully correct (of 40) | Cost (list price, no caching) |
 |---|---|---|
 | Newest 180K tokens only | 8 | $14.86 |
+| Plain vector search, 50K (MiniLM) | 31 | $4.06 |
 | Salience 50K pick | 36 (38 with meaning search + marked decisions) | $4.28 |
 | Running summary + recent messages | **39** | $11.49 ($7.67 of it for summary refreshes, paid once) |
 
-Trimming fails at this size. The running summary was the most accurate; Salience was close but not better, and
+Trimming fails at this size, and plain vector search (31) forgot ground rules and picked up old values. The running
+summary was the most accurate; Salience was close but not better, and
 there is no cost win against the summary per answer. The assistant replies in this chat are templates, not real model
 replies.
 

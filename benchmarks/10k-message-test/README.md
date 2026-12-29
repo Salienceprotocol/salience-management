@@ -25,6 +25,7 @@ grades each answer without knowing which strategy wrote it.
 |---|---|---|---|---|
 | Newest 180K tokens only | **8** / 40 | 60 / 101 | 0 | $14.86 |
 | Running summary + newest messages | **39** / 40 | 100 / 101 | 1 | $3.82 + $7.67 summary refreshes |
+| Plain vector search (MiniLM), 50K | **31** / 40 | 93 / 101 | 2 | $4.06 |
 | Salience, 50K | **36** / 40 | 98 / 101 | 0 | $4.28 |
 | Salience improved (meaning search + marked decisions) | **38** / 40 | 101 / 101 | 0 | $4.02 |
 | Salience improved, fresh chat (new seed), strict answer rule | **38** / 40 | 101 / 101 | 0 | $4.02 |
@@ -34,6 +35,7 @@ grades each answer without knowing which strategy wrote it.
 Read it straight:
 
 - **Trimming fails.** Keeping only the newest messages lost most decisions made early in the chat.
+- **Plain vector search is not enough.** It got 31: below default Salience (36) and Salience improved (38), at the same cost.
 - **Salience and a running summary are close on accuracy.** The summary got one more answer right. It also stated one
   outdated value as current and called the new value a mistake. Salience never did that.
 - **The improvement isn't free of trade-offs.** Meaning search plus marked decisions fixed 4 answers and broke 2 that
@@ -99,14 +101,32 @@ that question went from wrong to right. To be exact about what we measured:
   36 confirmed decisions were picked). Most of the gain came from meaning search.
 - **Not measured yet:** the automatic used/unused loop over many answers. It is in the SDK; this test doesn't run it.
 
-## Vector search
+## Vector search vs Salience
 
-`--arm vector` is plain vector search, the usual RAG baseline: the chunks most similar to the question
-(all-MiniLM-L6-v2 cosine), up to the same 50K tokens, shown in chat order. It has no recency, importance or feedback.
-**We haven't run it yet.** The results will be added here, and anyone can run it today (commands below).
+`--arm vector` is plain vector search, the usual RAG setup: the chunks most similar to the question
+(all-MiniLM-L6-v2 cosine), up to the same 50K tokens, shown in chat order. No recency, importance or feedback.
+Same model, same budget, same blind judge. Run on 29 Dec 2026: **31 / 40**.
 
-Salience's `--embed` setting uses the same MiniLM vectors, but only as one factor next to recency, importance,
-decisions and feedback.
+Why it missed 9 (`python compare.py` shows every question):
+
+| Miss | Questions | What Salience does about it |
+|---|---|---|
+| Forgot a ground rule set in message 1 ("admin can never move or freeze user funds", "funds trade from the user's own vault"). The questions don't use those words, so the rule doesn't look similar. | 5 | Importance and persistence keep standing rules in the pick |
+| Stated an old value as current (10 open positions instead of 15; 15 instead of 12). Old copies look as similar as the new one. | 2 | Recency and decisions prefer the latest value |
+| Said the facts were not in the history | 2 | |
+
+Where vector search was right: the 4 questions default Salience missed (the three "which venues" questions at 4750,
+6750 and 8750, and the curve-share question at 9000).
+Meaning matters there. Salience's `--embed` setting uses the same MiniLM vectors as one factor next to recency,
+importance, decisions and feedback, and Salience improved got all 4. It also lost 2 answers that plain vector search had
+right (3000, 7000). So the best result came from vectors and Salience's other factors together:
+
+| | Plain vector search | Salience | Salience improved (vectors + Salience) |
+|---|---|---|---|
+| Fully correct | 31 / 40 | 36 / 40 | **38 / 40** |
+| Outdated value stated as current | 2 | 0 | 0 |
+
+One chat, one run each. Differences of 1 to 2 answers are within noise; 31 against 38 is more than that.
 
 ## Check our numbers (free, seconds)
 
@@ -120,6 +140,7 @@ python make_chat_fresh.py        # writes chat-10k-fresh.json (seed 24122)
 python score.py --check-chat     # proves your chats are the ones we tested
 python score.py                  # the tables above, from runs/
 python improve_demo.py           # the feedback demo
+python compare.py                # vector search vs Salience, question by question
 ```
 
 ## Run it yourself (costs model usage)
@@ -157,6 +178,7 @@ Runs are resumable: start the same command again and it continues. Our own files
 | `judge.py` | Blind grading with Claude Opus |
 | `score.py` | Tables from `runs/`, and the chat check |
 | `improve_demo.py` | Feedback demo, no model calls |
+| `compare.py` | Strategies side by side, question by question |
 | `common.py` | The model call (Claude Code CLI), prompts |
 | `minilm.py`, `fetch_minilm.py` | Meaning search for `--embed` and `--arm vector` |
 | `runs/` | Our answers (`*.jsonl`), summary refreshes (`summaries.jsonl`) and verdicts (`judge-*.jsonl`) |

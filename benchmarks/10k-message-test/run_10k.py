@@ -6,7 +6,7 @@ The whole chat (about 3 million real tokens) fits no context window, so every st
   --arm salience  Salience scores the whole history up to the question and picks up to --real-k real tokens
                   options: --embed (MiniLM meaning search), --mark-decisions (feedback on confirmed decisions)
   --arm vector    plain vector search: the chunks most similar to the question (MiniLM cosine), up to --real-k
-                  real tokens, shown in chat order. No recency, no feedback. Not run by us yet.
+                  real tokens, shown in chat order. No recency, no feedback. Our run: 31 of 40.
 History = every message before the question. Earlier questions are not part of it.
 Every call is stateless, prompt caching off. Results: runs/<arm><tag>.jsonl, one line per answer. Resumable.
 Usage: python run_10k.py --arm salience --embed --mark-decisions --tag=-plus [--limit 2] [--model sonnet]"""
