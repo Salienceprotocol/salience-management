@@ -68,6 +68,7 @@ there is no cost win against the summary per answer. The assistant replies in th
 replies.
 
 Full method, every question and every verdict: [docs/test-results/](docs/test-results/README.md).
+Run the 10,000-message test yourself, or check our numbers for free: [benchmarks/10k-message-test/](benchmarks/10k-message-test/README.md).
 
 A developer points it at a sample of their own LLM logs. It shows, in shadow mode, what a salience-selected context
 would contain instead of the full history:

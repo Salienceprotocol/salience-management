@@ -24,7 +24,7 @@ The finished chat is about **2.9 million tokens**, about 3x a 1M-token window, s
 | Newest 180K only | 184K | **8** / 40 | 5 / 21 | 60 / 101 | 0 | 56 | $14.86 |
 | Running summary + recent | 47K | **39** / 40 | 20 / 21 | 100 / 101 | 1 | 1 | $3.82 + $7.67 for summaries = $11.49 |
 | Salience 50K | 52K | **36** / 40 | 18 / 21 | 98 / 101 | 0 | 5 | $4.28 |
-| Salience improved | 49K | **38** / 40 | 20 / 21 | 101 / 101 | 0 | 3 | $4.21 |
+| Salience improved | 49K | **38** / 40 | 20 / 21 | 101 / 101 | 0 | 3 | $4.02 |
 
 Sonnet 5.5 at $2 in / $10 out per million tokens, no caching. Picking context runs on the PC: 38 s average per
 question for Salience 50K and 55 s for the improved version, at ~20,000 history items.

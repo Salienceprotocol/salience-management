@@ -8,6 +8,7 @@ prune results
 prune rebuild
 prune examples
 prune ui
+prune benchmarks
 prune phase0
 prune build
 prune dist

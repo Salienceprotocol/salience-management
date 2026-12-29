@@ -17,6 +17,7 @@ setup wrote it.
 run-to-run noise. In the 10,000-message chat the assistant replies are templates, not real model replies. Costs are
 list prices computed from token counts on the dates given.
 
-**What's here and what isn't.** These pages hold the method, the results, every question and every verdict. The
-generator and runner scripts, the full chats, the raw answers and the run logs are not published: they are long,
-written for one internal project, and call paid APIs. The project in the chats is named generically here.
+**Run the 10,000-message test yourself.** Its generator, runner, judge, the raw answers and every verdict are in
+[benchmarks/10k-message-test](../../benchmarks/10k-message-test/README.md): check our numbers for free in seconds, see
+how marking a memory changes what gets picked, or run every strategy again (including plain vector search) with your
+own Claude Code. The 1,000-message test's scripts are not published. The project in the chats is named generically here.

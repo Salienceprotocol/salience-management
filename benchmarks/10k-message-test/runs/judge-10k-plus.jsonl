@@ -1,0 +1,40 @@
+{"turn": 1503, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0070799999999999995}
+{"turn": 9000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.007379999999999999}
+{"turn": 3250, "arm": "salience-plus", "present": [1, 2, 3], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.008000799999999999}
+{"turn": 5003, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0130313}
+{"turn": 4000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0079706}
+{"turn": 2750, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.008857900000000002}
+{"turn": 7750, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0083049}
+{"turn": 5500, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0080661}
+{"turn": 2250, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0062616}
+{"turn": 3000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": ["Says two proposed refusal criteria (no wSOL/USDC base-token side, unapproved venue) 'follow from decisions you already made'. This implies part of a mint refusal rule already exists, which conflicts with fact 2 (no mint rule decided).", "Unsupported added claims stated as established: the share is measured against the curve's virtual SOL reserves, and it also applies to Meteora DBC with 'the same band and volume-cap rules'. Neither is backed by the reference facts."], "correct": false, "judge_cost_usd": 0.0196008}
+{"turn": 10000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.006184}
+{"turn": 250, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.006}
+{"turn": 7250, "arm": "salience-plus", "present": [1, 2, 3], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0065874}
+{"turn": 3750, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.008598499999999999}
+{"turn": 9997, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0096905}
+{"turn": 4750, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0094832}
+{"turn": 5750, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0091642}
+{"turn": 8003, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0080014}
+{"turn": 7000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": ["The answer says a Token-2022 extension check was set but that no list of refused extensions exists ('I don't have a list'). This marks part of the refusal criteria as unknown or absent and adds an unverified extra refusal condition beyond 'refuse mints with freeze authority'."], "correct": false, "judge_cost_usd": 0.0142341}
+{"turn": 6250, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0068638}
+{"turn": 4503, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.008774899999999999}
+{"turn": 8250, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.006561099999999999}
+{"turn": 2000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.008376000000000001}
+{"turn": 6750, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.012456600000000002}
+{"turn": 9994, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.007084399999999999}
+{"turn": 3500, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.007448}
+{"turn": 750, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0103662}
+{"turn": 500, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.012251900000000001}
+{"turn": 8500, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0087515}
+{"turn": 4250, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.006128}
+{"turn": 7500, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.007843}
+{"turn": 9991, "arm": "salience-plus", "present": [1, 2, 3], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0083518}
+{"turn": 6000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0071985999999999994}
+{"turn": 1750, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0090164}
+{"turn": 8750, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0104221}
+{"turn": 1250, "arm": "salience-plus", "present": [1, 2, 3], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0075099}
+{"turn": 1000, "arm": "salience-plus", "present": [1, 2], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0154121}
+{"turn": 6503, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.009153799999999998}
+{"turn": 2500, "arm": "salience-plus", "present": [1, 2, 3, 4], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0084257}
+{"turn": 5250, "arm": "salience-plus", "present": [1, 2, 3], "missing": [], "outdated_as_current": [], "other_errors": [], "correct": true, "judge_cost_usd": 0.0085266}
