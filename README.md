@@ -55,6 +55,20 @@ What this shows and doesn't:
 - The small 14–24K pick was much cheaper over the full run but missed facts (11 vs 17).
 - One chat, one run per setup. Differences of 1–2 answers are within run-to-run noise.
 
+### 10,000-message chat (about 2.9M tokens, 40 fact questions, Sonnet 5.5, blind Opus judge)
+
+| Setup | Fully correct (of 40) | Cost (list price, no caching) |
+|---|---|---|
+| Newest 180K tokens only | 8 | $14.86 |
+| Salience 50K pick | 36 (38 with meaning search + marked decisions) | $4.28 |
+| Running summary + recent messages | **39** | $11.49 ($7.67 of it for summary refreshes, paid once) |
+
+Trimming fails at this size. The running summary was the most accurate; Salience was close but not better, and
+there is no cost win against the summary per answer. The assistant replies in this chat are templates, not real model
+replies.
+
+Full method, every question and every verdict: [docs/test-results/](docs/test-results/README.md).
+
 A developer points it at a sample of their own LLM logs. It shows, in shadow mode, what a salience-selected context
 would contain instead of the full history:
 - how many tokens it would save
