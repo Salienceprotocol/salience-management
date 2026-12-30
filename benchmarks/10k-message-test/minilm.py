@@ -1,7 +1,7 @@
 """Meaning search for the 10K test: all-MiniLM-L6-v2 (quantized ONNX, the same model Salience Chat ships), mean pooled
 and L2-normalised, so a dot product is cosine similarity. Vectors are cached on disk by text hash.
 Needs: pip install onnxruntime "tokenizers<1" numpy, and the model files (python fetch_minilm.py puts them in ./minilm)."""
-import hashlib, os, pickle
+import atexit, hashlib, os, pickle
 import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
@@ -23,7 +23,8 @@ class MiniLM:
         self.inputs = {i.name for i in self.sess.get_inputs()}
         self.batch, self.cache_path = batch, cache_path
         self.cache = pickle.load(open(cache_path, "rb")) if os.path.exists(cache_path) else {}
-        self.new = 0
+        self.new = self.unsaved = 0
+        atexit.register(self.save)
 
     def _run(self, texts):
         enc = self.tok.encode_batch(texts)
@@ -45,6 +46,13 @@ class MiniLM:
             for (k, _), v in zip(part, self._run([t for _, t in part])):
                 self.cache[k] = [float(x) for x in v]
             self.new += len(part)
-        if todo:
-            pickle.dump(self.cache, open(self.cache_path + ".tmp", "wb")); os.replace(self.cache_path + ".tmp", self.cache_path)
+            self.unsaved += len(part)
+        if self.unsaved >= 5000:          # the cache gets big at 100K messages: save in batches (and at exit)
+            self.save()
         return [self.cache[k] for k in keys]
+
+    def save(self):
+        if self.unsaved:
+            pickle.dump(self.cache, open(self.cache_path + ".tmp", "wb"), protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(self.cache_path + ".tmp", self.cache_path)
+            self.unsaved = 0

@@ -7,10 +7,11 @@ question with the judge's verdict for each setup.
 |---|---|---|---|
 | [1,000-message test](1k-message-test.md) | 1,000 | 21 facts + 12 code | Salience 50K matched Sonnet reading the whole chat (20 vs 20); with a warm cache the whole chat was cheaper per answer |
 | [10,000-message test](10k-message-test.md) | 10,000 (~2.9M tokens) | 40 facts | Newest messages only 8/40; Salience 36/40 (38 improved); running summary 39/40 |
+| [100,000-message test](100k-message-test.md) | 100,000 (~18M tokens) | 120 different questions | Newest only 63; vector 107; Salience 117 at $0.59; running summary 117 at $4.52 |
 
 **How the tests work.** A script generates one long project chat in which decisions change along the way. At fixed
 points it asks a question whose right answer depends on the values in force at that moment. Each setup answers from
-its own context; a blind Claude Opus judge grades every answer against a fixed list of facts, without seeing which
+its own context; a blind judge (Claude Opus; DeepSeek V4 Pro with 3 votes in the 100,000-message test) grades every answer against a fixed list of facts, without seeing which
 setup wrote it.
 
 **Honest limits.** One generated chat per test and one run per setup. Differences of 1-3 answers are within

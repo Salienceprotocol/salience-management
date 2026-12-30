@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "salience-management"
-version = "0.2.1"            # keep in step with salience.__version__ (a test checks it)
+version = "0.2.2"            # keep in step with salience.__version__ (a test checks it)
 description = "Score, select and explain what goes into an LLM's context under a token budget. Includes salience-replay (shadow-mode log replay)."
 readme = "README.md"
 requires-python = ">=3.9"

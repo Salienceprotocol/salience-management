@@ -69,8 +69,22 @@ summary was the most accurate; Salience was close but not better, and
 there is no cost win against the summary per answer. The assistant replies in this chat are templates, not real model
 replies.
 
+### 100,000-message chat (about 18M tokens, 120 different questions, DeepSeek V4.1 Flash, 3-vote DeepSeek V4 Pro judge)
+
+| Setup | Fully correct (of 120) | Cost of 120 answers (list price, no caching) |
+|---|---|---|
+| Newest messages only | 63 | $2.06 |
+| Plain vector search, 50K (MiniLM) | 107 | $0.58 |
+| Salience 0.2.2, 50K pick | **117** (117 with meaning search + marked decisions) | **$0.59** |
+| Running summary + recent messages | **117** | $4.52 ($4.08 of it for 398 summary rewrites) |
+
+Salience tied the running summary and cost about a seventh as much here, because it picks on the PC while the summary
+needs an AI call every 250 messages. With a strict answer rule: summary 118, Salience improved 118, Salience 116. The
+summary is cheaper only when a chat gets thousands of questions. Plain vector search gave outdated values as current 7
+times; Salience never did. SDK 0.2.2 (on GitHub, not yet on PyPI) picks in 18–29 s at this size.
+
 Full method, every question and every verdict: [docs/test-results/](docs/test-results/README.md).
-Run the 10,000-message test yourself, or check our numbers for free: [benchmarks/10k-message-test/](benchmarks/10k-message-test/README.md).
+Run the 10,000- and 100,000-message tests yourself, or check our numbers for free: [benchmarks/10k-message-test/](benchmarks/10k-message-test/README.md).
 
 A developer points it at a sample of their own LLM logs. It shows, in shadow mode, what a salience-selected context
 would contain instead of the full history:

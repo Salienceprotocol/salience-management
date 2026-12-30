@@ -3,3 +3,5 @@ chat-10k-fresh.json
 minilm/
 runs/minilm-cache.pkl
 __pycache__/
+chat-100k.json
+runs/minilm-cache-100k.pkl

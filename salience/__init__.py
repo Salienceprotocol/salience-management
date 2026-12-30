@@ -16,12 +16,12 @@ from __future__ import annotations
 from typing import Optional
 
 from .params import FORMULA_VERSION, params_hash
-from .score import Item, Scored, score_items
+from .score import Item, NoveltyIndex, Scored, score_items
 from .select import Selection, full, recent, select
 
-__all__ = ["Salience", "Item", "Scored", "Selection", "score_items", "select", "recent", "full",
+__all__ = ["Salience", "Item", "NoveltyIndex", "Scored", "Selection", "score_items", "select", "recent", "full",
            "FORMULA_VERSION", "params_hash"]
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 
 class Salience:
@@ -39,6 +39,8 @@ class Salience:
         self.embedder = embedder
         self.weights = weights
         self.items: list[Item] = []
+        self._novelty = NoveltyIndex()      # novelty of each item, computed once when it is written
+        self._nov: list = []
         self.boosts: dict[str, float] = {}
         self._last: dict[str, Scored] = {}
         self._stats = {"selects": 0, "tokens_available": 0, "tokens_sent": 0, "feedback_used": 0, "feedback_unused": 0}
@@ -50,17 +52,23 @@ class Salience:
             raise TypeError(f"text must be a str, got {type(text).__name__}")
         it = Item(id=id or f"m{len(self.items) + 1}", text=text, role=role, turn=len(self.items), meta=meta)
         self.items.append(it)
+        self._nov.append(self._novelty.add(it.text, it.id))
         return it
 
     def select(self, task: str) -> Selection:
+        if len(self._nov) != len(self.items):   # items were changed from outside: recompute
+            self._novelty, self._nov = NoveltyIndex(), [self._novelty_add(it) for it in self.items]
         scored = score_items(self.items, task, now_turn=len(self.items), embedder=self.embedder,
-                             weights=self.weights, boosts=self.boosts)
+                             weights=self.weights, boosts=self.boosts, novelty=self._nov)
         self._last = {s.item.id: s for s in scored}
         sel = select(scored, self.budget, pin_last=self.pin_last)
         self._stats["selects"] += 1
         self._stats["tokens_available"] += sum(s.tokens for s in scored)
         self._stats["tokens_sent"] += sel.tokens
         return sel
+
+    def _novelty_add(self, it):
+        return self._novelty.add(it.text, it.id)
 
     def explain(self, item_id: str) -> dict:
         s = self._last.get(item_id)

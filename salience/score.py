@@ -1,6 +1,7 @@
 """Score items against a task: salience, confidence and risk, with a full explanation."""
 from __future__ import annotations
 
+from array import array
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -8,6 +9,7 @@ from . import features as Fx
 from . import params as P
 from .bm25 import BM25
 from .risk import content_risk
+from . import _cache
 from .text import as_text, est_tokens, shingles
 
 
@@ -57,48 +59,68 @@ class Scored:
         }
 
 
-def _novelty(items: list, order: list) -> dict:
-    """For each item: highest word-pair overlap (Jaccard) with any EARLIER item, and which one.
-    Uses an inverted index over word pairs, so only items that share pairs are compared
-    (near-linear instead of comparing every pair of items)."""
-    shs = {i: shingles(items[i].text) for i in order}
-    index: dict = {}                     # word pair -> list of earlier item positions
-    out = {}
-    pos = {i: k for k, i in enumerate(order)}
-    # Very common word pairs ("of the") appear in most items; counting them is slow and carries
-    # little signal. Above this many postings a pair is ignored for the overlap count (so overlap
-    # can be slightly under-estimated for long conversations; exact for short ones).
-    max_postings = max(64, len(order) // 10)
-    for i in order:
-        sh = shs[i]
+class NoveltyIndex:
+    """Novelty, one item at a time (0.2.2): highest word-pair overlap (Jaccard) with any EARLIER item, and which one.
+    An inverted index over word pairs means only items that share pairs are compared. A pair already seen in more
+    than max(64, position / 10) earlier items (at most 2,000) is too common to count, so the result for an item
+    depends only on the items before it and can be computed once, when it is written."""
+
+    def __init__(self):
+        self.index: dict = {}                # word pair -> array of earlier positions
+        self.sizes: list = []                # number of word pairs per position
+        self.ids: list = []
+
+    def add(self, text: str, item_id) -> tuple:
+        sh = _cache.pairs(as_text(text))
+        k = len(self.sizes)
+        cfg = P.NOVELTY
+        cap = min(cfg["max_postings"], max(cfg["min_postings"], k // cfg["position_divisor"]))
         counts: dict = {}
+        index = self.index
         for g in sh:
-            post = index.get(g, ())
-            if len(post) > max_postings:
+            post = index.get(g)
+            if post is None or len(post) > cap:
                 continue
             for j in post:
                 counts[j] = counts.get(j, 0) + 1
-        best, best_j = 0.0, None
+        best, best_j, n, sizes = 0.0, None, len(sh), self.sizes
         for j, inter in counts.items():
-            jac = inter / (len(sh) + len(shs[j]) - inter)
-            # ties: the earliest item (in time order) is the original, whatever the set iteration order
-            if jac > best or (jac == best and best_j is not None and pos[j] < pos[best_j]):
+            jac = inter / (n + sizes[j] - inter)
+            # ties: the earliest item is the original, whatever the dict order
+            if jac > best or (jac == best and best_j is not None and j < best_j):
                 best, best_j = jac, j
-        best_id = items[best_j].id if best_j is not None else None
-        out[i] = (best, best_id)
-        if len(sh) >= 3:
+        self.sizes.append(n)
+        self.ids.append(item_id)
+        if n >= 3:
             for g in sh:
-                index.setdefault(g, []).append(i)
+                post = index.get(g)
+                if post is None:
+                    index[g] = post = array("i")
+                post.append(k)
+        return best, (self.ids[best_j] if best_j is not None else None)
+
+    def __len__(self):
+        return len(self.sizes)
+
+
+def _novelty(items: list, order: list) -> dict:
+    """Novelty of every item in time order (see NoveltyIndex)."""
+    idx, out = NoveltyIndex(), {}
+    for i in order:
+        out[i] = idx.add(items[i].text, items[i].id)
     return out
 
 
 def score_items(items: list[Item], task: str, *, now_turn: Optional[int] = None, now_ts: Optional[float] = None,
-                embedder=None, weights: Optional[dict] = None, boosts: Optional[dict] = None) -> list[Scored]:
+                embedder=None, weights: Optional[dict] = None, boosts: Optional[dict] = None,
+                novelty: Optional[list] = None) -> list[Scored]:
     """Score every item. Novelty and duplicate risk compare each item with EARLIER items only
     (by turn, then ts, then list order), so the first copy of a repeated text is the original.
 
     weights: custom value weights (known factor names, finite, >= 0); boosts: feedback per item id or kind,
-    each in [-1, 1]. Both are folded into the params_hash reported with every score."""
+    each in [-1, 1]. Both are folded into the params_hash reported with every score.
+    novelty: optional precomputed (similarity, duplicate id) per item, in the order of `items`, from a NoveltyIndex
+    fed in time order (Salience keeps one, so select() doesn't redo it)."""
     weights = P.check_weights(weights)
     boosts = _check_boosts(boosts)
     task = as_text(task)
@@ -132,7 +154,10 @@ def score_items(items: list[Item], task: str, *, now_turn: Optional[int] = None,
     order = sorted(range(len(items)), key=lambda i: (
         items[i].turn if items[i].turn is not None else 10 ** 9,
         items[i].ts if items[i].ts is not None else 0.0, i))
-    novelty = _novelty(items, order)
+    if novelty is None:
+        novelty = _novelty(items, order)
+    elif len(novelty) != len(items):
+        raise ValueError("novelty must hold one (similarity, duplicate id) per item")
 
     # 0.2.0 relevance: lexical match = BM25 (max-normalised per task) blended with the keyword/entity
     # match; then each item inherits part of its neighbour's relevance (question <-> answer,
@@ -141,9 +166,10 @@ def score_items(items: list[Item], task: str, *, now_turn: Optional[int] = None,
     bm = BM25([it.text for it in items]).scores(task) if items else []
     top = max(bm) if bm and max(bm) > 0 else 1.0
     raw, facts = [], []
+    default = max(idf.values()) if idf else 1.0
     for i, it in enumerate(items):
         f, notes = {}, {}
-        lex, notes["relevance"] = Fx.relevance(it.text, task, idf, cos[i])
+        lex, notes["relevance"] = Fx.relevance(it.text, task, idf, cos[i], default)
         b25 = bm[i] / top
         f["_lex"], f["_bm25"] = round(lex, 4), round(b25, 4)
         raw.append(rcfg["bm25_mix"] * b25 + (1 - rcfg["bm25_mix"]) * lex)
@@ -156,11 +182,11 @@ def score_items(items: list[Item], task: str, *, now_turn: Optional[int] = None,
         f["relevance"] = min(1.0, rel[i])
         if rel[i] > raw[i] + 1e-9:
             notes["relevance"] += " · next to a relevant turn"
-        f["importance"], notes["importance"] = Fx.importance(it.kind, it.text)
-        f["actionability"], notes["actionability"] = Fx.actionability(it.kind, it.text)
+        f["importance"], notes["importance"] = _cache.importance(it.kind, it.text)
+        f["actionability"], notes["actionability"] = _cache.actionability(it.kind, it.text)
         f["affinity"], notes["affinity"] = Fx.affinity(it.kind, it.text, boosts.get(it.id, boosts.get(it.kind, 0.0)))
         sim, dup_id = novelty[i]
-        short = len(shingles(it.text)) < 3
+        short = len(_cache.pairs(it.text)) < 3
         f["novelty"] = 0.5 if short else max(0.0, 1.0 - sim)
         notes["novelty"] = "too short to compare" if short else (
             f"repeats {dup_id} ({round(sim * 100)}% same)" if sim >= 0.5 else "new information" if sim < 0.2 else "partly seen before")
@@ -206,7 +232,7 @@ def _finish(it, f, notes, w, wsum, now_turn, now_ts, sim, dup_id, short, ph):
     d, notes["urgency"] = Fx.decay(it.kind, age_t, age_h)
     value, salience = combine(f, d, w, wsum)
     conf, notes["confidence"] = Fx.source_confidence(it.role)
-    risk, reasons = content_risk(it.text, it.role)
+    risk, reasons = _cache.risk(it.text, it.role)
     flags = list(reasons)
     duplicate_of = None
     if not short and sim >= 0.8:

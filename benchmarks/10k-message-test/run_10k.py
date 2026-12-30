@@ -1,4 +1,5 @@
 """10,000-message test: answer the 40 fact questions of chat-10k.json with one context strategy.
+(--script chat-100k.json runs the 100,000-message test with 120 different questions the same way.)
 The whole chat (about 3 million real tokens) fits no context window, so every strategy has to choose:
   --arm recent    the newest messages that fit in --real-k real tokens (what a trimming chat app keeps)
   --arm summary   a running summary (refreshed every --block messages by the same model, those calls are counted)
@@ -15,6 +16,9 @@ from common import HERE, call, fmt, Salience, split_chunks, est_tokens, SUMMARY_
 
 STRICT = (" Answer only from the conversation shown above. Do not add numbers, details or claims that are not in it; "
           "if something is not there, say so.")
+FULL = (" Before you answer, find every decision, rule and current value in the conversation that bears on the question "
+        "and state each one in full, not just part of it. When a value was changed, give only the latest one as current. "
+        "If something was never decided, say it was not decided.")
 REAL_PER_EST = float(os.environ.get("REAL_PER_EST", "1.75"))   # real model tokens per chars/4 estimate (measured)
 OUT = os.path.join(HERE, "runs")
 DECISION_REPLY = "Noted. I'll use this from now on"           # how the assistant confirms a decision in this chat
@@ -33,8 +37,12 @@ def main():
     ap.add_argument("--mark-decisions", action="store_true",
                     help="salience arm: mark a user message important (feedback, +0.3) when the reply confirms it as a decision")
     ap.add_argument("--strict", action="store_true", help="add the strict answer rule to the system prompt")
+    ap.add_argument("--strict-full", action="store_true",
+                    help="the strict rule plus: state every decision and rule that applies, in full, latest values only")
+    ap.add_argument("--summaries", help="summary arm: reuse the refreshes in runs/<file> (they don't depend on the answer rule)")
+    ap.add_argument("--emb-cache", default="minilm-cache.pkl", help="file in runs/ that caches MiniLM vectors")
     a = ap.parse_args()
-    answer_system = SYSTEM + (STRICT if a.strict else "")
+    answer_system = SYSTEM + (STRICT if a.strict or a.strict_full else "") + (FULL if a.strict_full else "")
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(HERE, a.script)
     if not os.path.exists(path):
@@ -42,14 +50,14 @@ def main():
     script = json.load(open(path, encoding="utf-8"))
     out = os.path.join(OUT, f"{a.arm}{a.tag}.jsonl")
     done = {json.loads(l)["turn"] for l in open(out, encoding="utf-8")} if os.path.exists(out) else set()
-    sum_file = os.path.join(OUT, f"summaries{a.tag}.jsonl")
+    sum_file = os.path.join(OUT, a.summaries or f"summaries{a.tag}.jsonl")
     sums = {json.loads(l)["upto"]: json.loads(l) for l in open(sum_file, encoding="utf-8")} if os.path.exists(sum_file) else {}
     cap = int(a.real_k / REAL_PER_EST)
 
     emb = None
     if a.embed or a.arm == "vector":
         from minilm import MiniLM
-        emb = MiniLM(os.path.join(OUT, "minilm-cache.pkl"))
+        emb = MiniLM(os.path.join(OUT, a.emb_cache))
     mem = Salience(budget_tokens=cap, embedder=emb if a.embed else None)
     mem.pin_last = 4
     hist = []                      # (turn, role, text)
@@ -135,7 +143,7 @@ def main():
         r = call(prompt, a.model, system=answer_system)
         rec = {"kind": "turn", "turn": T, "probe": True, "arm": f"{a.arm}{a.tag}", "model": a.model, "user": t["text"],
                "items": n_items, "history_messages": len(hist), "history_tokens_est": sum(est_tokens(x) for _, _, x in hist),
-               "context_tokens_est": est_tokens(prompt), "pick_seconds": pick_s, "strict": a.strict, **r}
+               "context_tokens_est": est_tokens(prompt), "pick_seconds": pick_s, "strict": "full" if a.strict_full else a.strict, **r}
         with open(out, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"[{a.arm}] {T:5d}: {n_items} items, est {est_tokens(prompt):,}, model in {r['input_tokens']:,}, pick {pick_s}s", flush=True)

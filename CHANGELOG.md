@@ -3,6 +3,22 @@
 Package versions follow the formula version (see "Versioning and compatibility" in SALIENCE-PROTOCOL.md).
 Every score carries `formula` and `params_hash`, so results from different versions are never mixed silently.
 
+## 0.2.2 (formula 0.2.2, params hash `8a0ebf652d6b`) — on GitHub; not yet on PyPI
+
+Speed release for long histories. Same scores and picks as 0.2.1 for histories under 640 items.
+
+- **Novelty, once per item.** The limit on how common a word pair may be and still count as overlap is now set by the
+  item's own position: min(2,000, max(64, position / 10)). Novelty is computed once, when an item is written, and kept
+  (`NoveltyIndex`). 0.2.1 used one limit for the whole history, so every `select()` compared everything again.
+  On histories over 640 items, novelty values can differ slightly from 0.2.1.
+- **Faster selection, same picks.** Greedy selection uses a lazy heap (tested against the plain loop on 40 random
+  histories), and per-text work (word sets, term counts, entities, word pairs, risk) is cached.
+- **Measured:** picking context for one question at 10,000 messages went from 79 s to 4.3 s; at 100,000 messages
+  it takes 20–29 s.
+- New conformance file `conformance/vectors-0.2.2.json` (15 cases, including one at 700 items where the limit applies).
+  `vectors-0.2.1.json` is kept.
+- Test: [100,000-message test](docs/test-results/100k-message-test.md).
+
 ## 0.2.1 (formula 0.2.1, params hash `eae99eb0e6a6`)
 
 Safety and reproducibility release. Value weights are unchanged: clean English items from the user, the assistant

@@ -3,11 +3,13 @@ with a redundancy penalty. Greedy by salience density (a standard knapsack appro
 Also holds the baselines used for comparison: full context and most-recent-first."""
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass, field
 from typing import Optional
 
 from . import params as P
 from .score import Scored
+from . import _cache
 from .text import jaccard, shingles
 
 
@@ -80,35 +82,49 @@ def select(scored: list, budget_tokens: int, *, redundancy_lambda: Optional[floa
         else:
             pool.append(s)
 
-    chosen, used = [], 0
-    sh = {id(s): shingles(s.item.text) for s in pool}
-    overlap = {id(s): 0.0 for s in pool}      # max overlap with anything chosen so far (updated incrementally)
-    while pool:
-        best, best_score, best_adj = None, -1.0, 0.0
-        for s in pool:
-            if used + s.tokens > budget_tokens:
-                continue
-            adj = s.salience * (1.0 - lam * overlap[id(s)])
-            if adj < min_s:
-                continue                        # not worth any tokens (now that similar items are in)
-            score = adj / (max(s.tokens, floor) ** beta)
-            if score > best_score:
-                best, best_score, best_adj = s, score, adj
-        if best is None:
-            break
-        chosen.append(best)
-        used += best.tokens
-        pool.remove(best)
-        bsh = sh[id(best)]
-        if bsh:
-            for s in pool:
-                if s.salience * (1.0 - lam * overlap[id(s)]) < min_s:
-                    continue                    # can never be picked; skip the comparison
-                j = jaccard(sh[id(s)], bsh)
-                if j > overlap[id(s)]:
-                    overlap[id(s)] = j
-    for s in pool:
-        dropped.append((s, "over budget" if used + s.tokens > budget_tokens else "redundant with selected items"))
+    # Greedy: each round takes the item with the best adjusted density (ties: earliest in `scored`).
+    # 0.2.2: lazy evaluation, same picks as checking every item every round. An item's score can only fall
+    # (its overlap with the chosen items only grows) and an item that doesn't fit never fits later, so the
+    # top of a heap of last-known scores, once brought up to date, is the true best.
+    n = len(pool)
+    sh = [_cache.pairs(s.item.text) for s in pool]
+    dens = [max(s.tokens, floor) ** beta for s in pool]
+    overlap = [0.0] * n                      # max overlap with the chosen items folded in so far
+    folded = [0] * n                         # how many chosen items are folded into overlap[i]
+    picked = [False] * n
+    chosen, chosen_sh, used = [], [], 0
+
+    def current(i):
+        adj = pool[i].salience * (1.0 - lam * overlap[i])
+        return adj, adj / dens[i]
+
+    heap = [(-current(i)[1], i) for i in range(n)]
+    heapq.heapify(heap)
+    while heap:
+        neg, i = heapq.heappop(heap)
+        s = pool[i]
+        if used + s.tokens > budget_tokens:
+            continue                            # used only grows: it will never fit
+        if folded[i] < len(chosen_sh):
+            for c in chosen_sh[folded[i]:]:
+                if c:
+                    j = jaccard(sh[i], c)
+                    if j > overlap[i]:
+                        overlap[i] = j
+            folded[i] = len(chosen_sh)
+        adj, score = current(i)
+        if adj < min_s:
+            continue                            # not worth any tokens (now that similar items are in)
+        if score != -neg:
+            heapq.heappush(heap, (-score, i))   # it fell: put it back at its new place
+            continue
+        picked[i] = True
+        chosen.append(s)
+        chosen_sh.append(sh[i])
+        used += s.tokens
+    for i, s in enumerate(pool):
+        if not picked[i]:
+            dropped.append((s, "over budget" if used + s.tokens > budget_tokens else "redundant with selected items"))
     chosen.sort(key=_order_key)
     return Selection(kept=chosen, dropped=dropped, tokens=used, budget=budget_tokens, strategy="salience")
 

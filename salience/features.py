@@ -50,21 +50,25 @@ def classify(role: str, text: str) -> str:
 def idf_table(texts: list[str]) -> dict[str, float]:
     n = len(texts) or 1
     df: dict[str, int] = {}
+    from . import _cache
     for t in texts:
-        for w in set(content_words(t)):
+        for w in _cache.words_set(as_text(t)):
             df[w] = df.get(w, 0) + 1
     return {w: math.log(1 + n / c) for w, c in df.items()}
 
 
-def relevance(text: str, task: str, idf: dict, cos: float | None = None) -> tuple[float, str]:
-    q = sorted(set(content_words(task)))          # sorted: float sums in a fixed order
+def relevance(text: str, task: str, idf: dict, cos: float | None = None, default: float | None = None) -> tuple[float, str]:
+    """default: the idf of an unseen word, max(idf) (pass it in when scoring many items against one table)."""
+    from . import _cache
+    q = sorted(_cache.words_set(as_text(task)))   # sorted: float sums in a fixed order
     if not q:
         return 0.0, "empty task"
-    words = set(content_words(text))
-    default = max(idf.values()) if idf else 1.0
+    words = _cache.words_set(as_text(text))
+    if default is None:
+        default = max(idf.values()) if idf else 1.0
     mass = sum(idf.get(w, default) for w in q)
     kw = sum(idf.get(w, default) for w in q if w in words) / mass if mass else 0.0
-    qe, ie = entities(task), entities(text)
+    qe, ie = _cache.entity_set(as_text(task)), _cache.entity_set(as_text(text))
     ent = len(qe & ie) / len(qe) if qe else 0.0
     lex = min(1.0, 0.7 * kw + 0.3 * ent + (0.15 if kw > 0 and ent > 0 else 0.0))
     note = f"keywords {round(kw * 100)}% · entities {round(ent * 100)}%"

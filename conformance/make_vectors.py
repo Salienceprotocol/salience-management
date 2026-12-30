@@ -112,6 +112,13 @@ CASES = [
         it("r1", "The payment-service runs on Node 20.11 and Postgres 16.2 in production.", turn=0),
         it("r2", "In production the payment-service runs Node 20.11 with Postgres 16.2 today.", turn=1),
         it("r3", "Grant deadline is Friday.", turn=2)])),
+    ("novelty-position-limit", "0.2.2: a word pair counts for novelty only if it was seen in at most "
+     "max(64, position // 10) earlier items (at most 2,000). The 66 'common' items share four word pairs: for c65 "
+     "(position 65, limit 64) they are too common, so it reads as new; for x699 (position 699, limit 69) they count, so "
+     "it is a duplicate of c0.", dict(task="alpha beta", now_turn=700, budget=60, items=
+        [it(f"c{i}", f"common words here alpha beta gamma delta n{i}", turn=i) for i in range(66)] +
+        [it(f"f{i}", f"filler line u{i} v{i} w{i}", turn=i) for i in range(66, 699)] +
+        [it("x699", "common words here alpha beta gamma delta n0", turn=699)])),
 ]
 
 

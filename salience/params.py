@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-FORMULA_VERSION = "0.2.1"
+FORMULA_VERSION = "0.2.2"
 # 0.1.1: relevance is exempt from decay; light stemming in relevance
 # 0.2.0: relevance blends BM25 with the keyword/entity match; replies and tool results inherit relevance
 #        from the turn next to them (question <-> answer, tool call <-> result); selection fills the
@@ -29,6 +29,10 @@ FORMULA_VERSION = "0.2.1"
 #        flagged. Kinds: instruction and preference only come from user or system roles. Tokens: Unicode
 #        letters and digits (any script). Ties and float sums are deterministic. Weights unchanged, so clean
 #        English items score as in 0.2.0 (up to the last float digit).
+# 0.2.2: novelty is computed once per item, when it is written, against the items before it. A word pair
+#        counts for the overlap only if it was seen in at most max(64, position / 10) earlier items, capped at
+#        2,000 (0.2.1 used one limit for the whole history, which made every select() redo the comparison).
+#        Same scores as 0.2.1 for histories under 640 items. Faster selection, same picks.
 
 VALUE_WEIGHTS = {  # tuned 0.2.0 (dev only): relevance 0.75, the rest keeps its old proportions
     "relevance": 0.75,
@@ -43,6 +47,9 @@ VALUE_WEIGHTS = {  # tuned 0.2.0 (dev only): relevance 0.75, the rest keeps its 
 # rest is the keyword/entity match). adjacency: an item's relevance is at least this fraction of
 # its neighbour's (same session, next to it in time), so an answer is kept with its question.
 RELEVANCE = {"bm25_mix": 0.4, "adjacency": 0.4}
+# novelty: a word pair is too common to signal a repeat once it was seen in more than
+# max(min_postings, position // position_divisor) earlier items, and never more than max_postings.
+NOVELTY = {"min_postings": 64, "position_divisor": 10, "max_postings": 2000}
 
 KINDS = ("instruction", "preference", "correction", "fact", "user", "assistant", "tool", "chat")
 
@@ -119,7 +126,7 @@ def params_blob(weights: dict | None = None, boosts: dict | None = None) -> str:
     defaults key by key; feedback boosts, when any, are added under "boosts"."""
     w = {**VALUE_WEIGHTS, **(weights or {})}
     d = {"v": FORMULA_VERSION, "w": w, "hlt": HALF_LIFE_TURNS, "hlh": HALF_LIFE_HOURS, "floor": DECAY_FLOOR,
-         "rel": RELEVANCE, "imp": IMPORTANCE_PRIOR, "per": PERSISTENCE, "src": SOURCE_PRIOR, "sel": SELECTION,
+         "rel": RELEVANCE, "nov": NOVELTY, "imp": IMPORTANCE_PRIOR, "per": PERSISTENCE, "src": SOURCE_PRIOR, "sel": SELECTION,
          "risk": RISK, "roles": {"instruction": list(INSTRUCTION_ROLES), "privileged": list(PRIVILEGED_KINDS)}}
     if boosts:
         d["boosts"] = dict(boosts)

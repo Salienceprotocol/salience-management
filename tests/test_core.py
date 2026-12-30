@@ -325,7 +325,7 @@ class TestPackaging(unittest.TestCase):
         with open(os.path.join(root, "pyproject.toml"), encoding="utf-8") as fh:
             v = re.search(r'^version = "([^"]+)"', fh.read(), re.M).group(1)
         self.assertEqual(v, salience.__version__)
-        self.assertEqual(salience.FORMULA_VERSION, "0.2.1")
+        self.assertEqual(salience.FORMULA_VERSION, "0.2.2")
 
 
 class TestConformance(unittest.TestCase):

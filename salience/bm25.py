@@ -11,16 +11,15 @@ class BM25:
 
     def __init__(self, docs: list, k1: float = 1.2, b: float = 0.75):
         self.k1, self.b = k1, b
-        self.tf = []
+        from . import _cache                    # per-text word counts, computed once per distinct text
+        self.tf, self.len = [], []
         df: dict = {}
         for d in docs:
-            counts: dict = {}
-            for w in content_words(d):
-                counts[w] = counts.get(w, 0) + 1
+            counts, total = _cache.term_counts(d) if isinstance(d, str) else _cache.term_counts(str(d) if d is not None else "")
             self.tf.append(counts)
+            self.len.append(total)
             for w in counts:
                 df[w] = df.get(w, 0) + 1
-        self.len = [sum(c.values()) for c in self.tf]
         self.avg = (sum(self.len) / len(self.len)) if self.len else 1.0
         n = len(docs)
         self.idf = {w: math.log(1 + (n - c + 0.5) / (c + 0.5)) for w, c in df.items()}

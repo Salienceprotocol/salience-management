@@ -169,6 +169,37 @@ python judge.py --tag=-mine --arms recent=recent-mine.jsonl summary=summary-mine
 Runs are resumable: start the same command again and it continues. Our own files in `runs/` are named without a tag
 (`salience.jsonl`, `judge-10k.jsonl`, ...). Models change, so expect your numbers to differ a little from ours.
 
+## The 100,000-message test (120 different questions)
+
+A second, ten times longer chat answers the criticism that the 40 questions above are 8 questions asked 5 times.
+`make_chat_100k.py` (seed 100000) writes 100,000 messages with 42 settings changed 72 times, 15 rejected proposals,
+20 one-off facts and 10 ground rules, and 120 different questions. Results and every verdict:
+[docs/test-results/100k-message-test.md](../../docs/test-results/100k-message-test.md).
+
+| Strategy | Fully correct (of 120) | Cost of 120 answers* |
+|---|---|---|
+| Newest messages only | 63 | $2.06 |
+| Running summary + newest messages | **117** | $0.44 + $4.08 summary rewrites = $4.52 |
+| Plain vector search (MiniLM), 50K | 107 | $0.58 |
+| Salience 0.2.2, 50K | **117** | **$0.59** |
+| Salience improved | **117** | **$0.59** |
+
+\* DeepSeek V4.1 Flash list price ($0.15 in / $0.60 out per million tokens), no caching.
+
+Check it for free: `python score_100k.py` reads `runs/q100k.jsonl` (every answer and all three votes per answer).
+
+Run it again (DeepSeek API, about $15 for everything, grading included; needs SDK 0.2.2 from this repo):
+
+    python make_chat_100k.py                 # writes chat-100k.json (about 80 MB)
+    python pre_embed.py                      # optional: embeds the chat once for the vector and improved setups
+    python run_100k.py                       # resumable; writes runs/q100k.jsonl
+    python score_100k.py
+
+Put `DEEPSEEK_API_KEY=...` in `~/.salience-test-keys.env` (outside the repo) or the environment. Answers use
+`deepseek-flash` with thinking off; the judge is `deepseek-v4-pro` with low thinking, three votes, majority counts.
+`--fallback codex:<model>` finishes the run with your ChatGPT plan (Codex CLI) if the DeepSeek balance runs out; each
+question is answered and judged by one AI only, and the results say which.
+
 ## Files
 
 | File | What it does |
