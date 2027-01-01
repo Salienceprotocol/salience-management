@@ -3,7 +3,7 @@
 Package versions follow the formula version (see "Versioning and compatibility" in SALIENCE-PROTOCOL.md).
 Every score carries `formula` and `params_hash`, so results from different versions are never mixed silently.
 
-## 0.2.2 (formula 0.2.2, params hash `8a0ebf652d6b`) — on GitHub; not yet on PyPI
+## 0.2.2 (formula 0.2.2, params hash `8a0ebf652d6b`)
 
 Speed release for long histories. Same scores and picks as 0.2.1 for histories under 640 items.
 

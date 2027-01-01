@@ -1,7 +1,7 @@
 # salience-management
 
-The research core and Python SDK of Salience Protocol (formula **0.2.1**, params hash `eae99eb0e6a6`), and its first
-user touchpoint: **`salience-replay`**. **Live, version 0.2.1**, Apache-2.0. The normative specification, including
+The research core and Python SDK of Salience Protocol (formula **0.2.2**, params hash `8a0ebf652d6b`), and its first
+user touchpoint: **`salience-replay`**. **Live, version 0.2.2**, Apache-2.0. The normative specification, including
 conformance test vectors and security considerations, is `SALIENCE-PROTOCOL.md` (sections 21–24).
 
 ## Install
@@ -81,7 +81,7 @@ replies.
 Salience tied the running summary and cost about a seventh as much here, because it picks on the PC while the summary
 needs an AI call every 250 messages. With a strict answer rule: summary 118, Salience improved 118, Salience 116. The
 summary is cheaper only when a chat gets thousands of questions. Plain vector search gave outdated values as current 7
-times; Salience never did. SDK 0.2.2 (on GitHub, not yet on PyPI) picks in 18–29 s at this size.
+times; Salience never did. SDK 0.2.2 picks in 18–29 s at this size.
 
 Full method, every question and every verdict: [docs/test-results/](docs/test-results/README.md).
 Run the 10,000- and 100,000-message tests yourself, or check our numbers for free: [benchmarks/10k-message-test/](benchmarks/10k-message-test/README.md).
@@ -112,7 +112,7 @@ python conformance/check_vectors.py                                     # confor
 
 ```
 salience/
-  params.py        parameters (formula 0.2.1): weights, half-lives, risk and selection settings, params hash
+  params.py        parameters (formula 0.2.2): weights, half-lives, risk and selection settings, params hash
   text.py          words, light stemming, entities, token estimate, near-duplicate fingerprints, chunking
   features.py      Tier 1 features: relevance, importance, actionability, affinity, persistence, decay, confidence
   risk.py          prompt injection, manipulation and instruction-like patterns, weighted by where the text came
@@ -125,7 +125,7 @@ salience/
   bench/           SalienceBench Phase 1 harness: LongMemEval loader, baselines, Layer 1 metrics, Layer 2 QA pilot
 data/              local downloads only (datasets, GGUF models, embedding cache). Never commit or redistribute.
 examples/          synthetic sample_logs.jsonl and the report generated from it (not shipped in the package)
-conformance/       vectors-0.2.1.json (expected outputs), make_vectors.py, check_vectors.py
+conformance/       vectors-0.2.2.json (expected outputs; 0.2.1 kept), make_vectors.py, check_vectors.py
 scripts/           release_check.py: scan what would be published for personal paths, e-mails, keys, private words
 tests/             unit tests (standard library unittest)
 ```
@@ -275,9 +275,10 @@ SALIENCE_PRIVATE_WORDS="word1,word2" python scripts/release_check.py   # must pr
 
 ## Not built yet (gated by the plan)
 
-- public package release (PyPI)
-- hosted API and proxy
 - MCP server
-- signed receipts
+- hosted API and proxy
 - Tier 2 embeddings in replay (used in `bench/`; not yet wired into the replay CLI)
 - Track B
+
+Built since this list was made: the PyPI package (`pip install salience-management`) and signed context
+receipts ([salience-receipts](https://pypi.org/project/salience-receipts/)).
